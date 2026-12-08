@@ -1,0 +1,9 @@
+{
+  "external_request_id": "REQ-2026-1003",
+  "customer_name": "Maria Chen",
+  "appliance_type": "Sub-Zero Refrigerator",
+  "required_skill": "refrigeration",
+  "customer_zip": "78745",
+  "preferred_start_time": "2026-12-13T13:00:00",
+  "duration_minutes": 60
+}

@@ -1,0 +1,9 @@
+{
+  "external_request_id": "REQ-2026-1002",
+  "customer_name": "David Alvarez",
+  "appliance_type": "HVAC Heat Pump",
+  "required_skill": "hvac_heat_pump",
+  "customer_zip": "78723",
+  "preferred_start_time": "2026-12-13T10:00:00",
+  "duration_minutes": 90
+}

@@ -1,0 +1,9 @@
+{
+  "external_request_id": "REQ-2026-BAD-99",
+  "customer_name": "Test Malformed",
+  "appliance_type": "Dishwasher",
+  "required_skill": "dishwasher",
+  "customer_zip": "787",
+  "preferred_start_time": "not-a-timestamp",
+  "duration_minutes": -15
+}

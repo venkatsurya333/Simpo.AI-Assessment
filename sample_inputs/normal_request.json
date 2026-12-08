@@ -1,0 +1,9 @@
+{
+  "external_request_id": "REQ-2026-1001",
+  "customer_name": "Alice Thornton",
+  "appliance_type": "French Door Refrigerator",
+  "required_skill": "refrigeration",
+  "customer_zip": "78704",
+  "preferred_start_time": "2026-12-10T10:00:00",
+  "duration_minutes": 90
+}

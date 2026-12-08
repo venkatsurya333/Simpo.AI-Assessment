@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simpo.ai — Field Dispatch Router</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <div class="brand-row">
+          <span class="brand-mark">SIMPO.AI</span>
+          <h1>Field Dispatch Router</h1>
+        </div>
+        <p class="subtitle">
+          Austin Appliance Repair Dispatch · Deterministic SQLite Locking &amp; Exception Queue
+        </p>
+      </div>
+      <div class="topbar-actions">
+        <span id="health-badge" class="badge badge-neutral">Checking API...</span>
+        <a href="/docs" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">API Docs</a>
+        <button id="refresh-btn" type="button" class="btn btn-primary">Refresh Data</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="feedback-banner" class="feedback-banner hidden" role="status"></div>
+
+    <!-- KPI & Input Reconciliation Summary -->
+    <section aria-labelledby="metrics-heading" class="section-block">
+      <div class="section-header">
+        <h2 id="metrics-heading">Input Reconciliation &amp; Dispatch Summary</h2>
+        <span id="last-updated" class="muted-meta"></span>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">Total Incoming Requests</span>
+          <strong id="kpi-total" class="kpi-value">0</strong>
+          <span class="kpi-sub">All webhook events logged</span>
+        </article>
+        <article class="kpi-card kpi-assigned">
+          <span class="kpi-label">Assigned Jobs</span>
+          <strong id="kpi-assigned" class="kpi-value">0</strong>
+          <span id="kpi-assigned-sub" class="kpi-sub">Auto: 0 · Manual: 0</span>
+        </article>
+        <article class="kpi-card kpi-unassigned">
+          <span class="kpi-label">Unassigned Jobs</span>
+          <strong id="kpi-unassigned" class="kpi-value">0</strong>
+          <span id="kpi-unassigned-sub" class="kpi-sub">Open alerts: 0</span>
+        </article>
+        <article class="kpi-card kpi-rejected">
+          <span class="kpi-label">Rejected Requests</span>
+          <strong id="kpi-rejected" class="kpi-value">0</strong>
+          <span class="kpi-sub">Malformed or invalid data</span>
+        </article>
+        <article class="kpi-card kpi-duplicate">
+          <span class="kpi-label">Merged Duplicates</span>
+          <strong id="kpi-duplicates" class="kpi-value">0</strong>
+          <span class="kpi-sub">Idempotent deduplication</span>
+        </article>
+      </div>
+
+      <div class="proof-grid">
+        <div class="panel proof-panel">
+          <div class="panel-title-row">
+            <h3>SQL Outcome Reconciliation Proof</h3>
+            <span id="reconcile-status" class="badge badge-neutral">—</span>
+          </div>
+          <p id="reconcile-equation" class="mono-equation">Loading SQL totals...</p>
+          <p class="panel-note">
+            Every HTTP webhook receipt is persisted in <code>request_events</code> with exactly one final outcome.
+          </p>
+        </div>
+
+        <div class="panel proof-panel">
+          <div class="panel-title-row">
+            <h3>Pilot Metric: Time to Assignment</h3>
+            <span class="badge badge-info">30-Day Target: 5 min</span>
+          </div>
+          <div class="pilot-stats">
+            <div>
+              <span class="pilot-stat-label">Measured Avg</span>
+              <strong id="pilot-avg-time" class="pilot-stat-value">—</strong>
+            </div>
+            <div>
+              <span class="pilot-stat-label">Assumed Baseline*</span>
+              <strong class="pilot-stat-value">4.0 hrs (240 min)</strong>
+            </div>
+            <div>
+              <span class="pilot-stat-label">Measured Assignments</span>
+              <strong id="pilot-count" class="pilot-stat-value">0</strong>
+            </div>
+          </div>
+          <p class="panel-note">
+            *Baseline (4 hours) is the assumed manual benchmark from the assignment specification, not measured business history.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Manager Exception Queue -->
+    <section aria-labelledby="queue-heading" class="section-block">
+      <div class="section-header">
+        <div>
+          <h2 id="queue-heading">Manager Exception Queue</h2>
+          <p class="section-subtitle">
+            Jobs marked <code>UNASSIGNED</code> with open alerts requiring manual technician assignment.
+          </p>
+        </div>
+        <span id="queue-count-badge" class="badge badge-warning">0 Open</span>
+      </div>
+
+      <div id="manager-queue-container" class="queue-list">
+        <div class="empty-state">Loading manager queue...</div>
+      </div>
+    </section>
+
+    <!-- Jobs & Event Audit Tables -->
+    <section aria-labelledby="jobs-heading" class="section-block">
+      <div class="section-header">
+        <div>
+          <h2 id="jobs-heading">Jobs &amp; Request Audit Log</h2>
+          <p class="section-subtitle">
+            Switch views to inspect assigned jobs, all jobs, or raw webhook audit events including rejections and merged duplicates.
+          </p>
+        </div>
+        <div class="tab-group" role="tablist" aria-label="Job views">
+          <button type="button" class="tab-btn active" data-tab="assigned">Assigned Jobs</button>
+          <button type="button" class="tab-btn" data-tab="all-jobs">All Jobs</button>
+          <button type="button" class="tab-btn" data-tab="events">Webhook Audit Log</button>
+        </div>
+      </div>
+
+      <div class="panel table-panel">
+        <div id="jobs-table-wrap" class="table-scroll">
+          <table class="data-table">
+            <thead id="jobs-thead"></thead>
+            <tbody id="jobs-tbody">
+              <tr><td colspan="8" class="empty-cell">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technician Availability -->
+    <section aria-labelledby="tech-heading" class="section-block">
+      <div class="section-header">
+        <div>
+          <h2 id="tech-heading">Technician Roster &amp; Availability</h2>
+          <p class="section-subtitle">
+            Seeded Austin technicians with skills, recurring weekly shift windows, active workload, and booked slots.
+            ZIP distances use mock synthetic coordinates for Haversine ranking only.
+          </p>
+        </div>
+      </div>
+
+      <div id="technicians-grid" class="tech-grid">
+        <div class="empty-state">Loading technicians...</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
